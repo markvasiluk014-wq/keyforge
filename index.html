@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Генератор паролей и чисел</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <button class="brand brand-button" id="home-button" type="button" aria-label="На главную">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>Генератор</span>
+      </button>
+      <div class="topbar-right"><button class="menu-link" id="menu-button" type="button" hidden>← Главное меню</button></div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Просто. Быстро. На вашем устройстве.</p>
+      <h1 id="page-title">Создайте что-нибудь<br><span>случайное</span></h1>
+      <p class="intro-copy">Надёжные пароли и случайные числа — без регистрации и отправки данных.</p>
+    </section>
+
+    <section class="generator-card" aria-label="Настройки генератора">
+      <section class="menu-panel" id="main-menu" aria-label="Главное меню">
+        <div class="section-heading menu-heading">
+          <div><h2>Главное меню</h2><p>Что хотите сгенерировать?</p></div>
+          <span class="heading-icon" aria-hidden="true">✳</span>
+        </div>
+        <div class="menu-options">
+          <button class="menu-card" id="open-password" type="button">
+            <span class="menu-card-icon">Aa</span><span class="menu-card-text"><b>Генератор паролей</b><small>Создайте один пароль или сразу несколько</small></span><span class="menu-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="menu-card" id="open-numbers" type="button">
+            <span class="menu-card-icon numbers-icon">123</span><span class="menu-card-text"><b>Случайные числа</b><small>Выберите диапазон и количество чисел</small></span><span class="menu-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="menu-card" id="open-nicknames" type="button">
+            <span class="menu-card-icon nickname-icon" aria-hidden="true">@</span><span class="menu-card-text"><b>Генератор никнеймов</b><small>Подберите имя по настроению или теме</small></span><span class="menu-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="menu-card" id="open-lamp" type="button">
+            <span class="menu-card-icon lamp-menu-icon" aria-hidden="true">💡</span><span class="menu-card-text"><b>Лампочка</b><small>Нажмите на лампу, чтобы включить или выключить её</small></span><span class="menu-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel" id="password-panel" aria-label="Генератор паролей" hidden>
+        <div class="section-heading">
+          <div><h2>Настройте пароль</h2><p>Выберите длину и символы</p></div>
+          <span class="heading-icon" aria-hidden="true">Aa</span>
+        </div>
+
+        <label class="field password-style-field"><span>Формат пароля</span><select id="password-style"><option value="complex">Случайные символы</option><option value="word">Слово + цифры</option><option value="word-repeat">Слово + повтор буквы</option></select></label>
+
+        <div id="character-options">
+        <div class="length-row">
+          <label for="password-length">Длина пароля</label>
+          <output class="length-value" id="length-value" for="password-length">20</output>
+        </div>
+        <input class="range" id="password-length" type="range" min="8" max="64" value="20">
+        <div class="range-ends"><span>8 символов</span><span>64 символа</span></div>
+        </div>
+
+        <div id="word-options" hidden>
+          <label class="field word-digit-field"><span id="word-extra-label">Цифр в конце</span><select id="word-extra-count"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option></select></label>
+          <p class="word-hint" id="word-hint">Например: <b>apple123</b>. Такой пароль проще запомнить, но и легче угадать.</p>
+        </div>
+
+        <label class="field password-count-field"><span>Сколько паролей создать</span><input id="password-count" type="number" value="1" min="1" max="50" step="1"></label>
+
+        <div class="option-grid" id="character-options-checks">
+          <label class="option"><input type="checkbox" id="include-upper" checked><span class="checkmark"></span><span><b>Заглавные буквы</b><small>A, B, C</small></span></label>
+          <label class="option"><input type="checkbox" id="include-lower" checked><span class="checkmark"></span><span><b>Строчные буквы</b><small>a, b, c</small></span></label>
+          <label class="option"><input type="checkbox" id="include-numbers" checked><span class="checkmark"></span><span><b>Цифры</b><small>0, 1, 2</small></span></label>
+          <label class="option"><input type="checkbox" id="include-symbols"><span class="checkmark"></span><span><b>Символы</b><small>!, #, %</small></span></label>
+        </div>
+        <label class="option compact-option" id="avoid-option"><input type="checkbox" id="avoid-ambiguous" checked><span class="checkmark"></span><span><b>Исключить похожие символы</b><small>Например, O и 0, l и 1</small></span></label>
+
+        <div class="result-label"><span>Результат</span><span id="password-status" class="result-hint">Нажмите «Создать пароли»</span></div>
+        <div class="password-results" id="password-results" aria-live="polite"><span class="empty-result">Пароли появятся здесь</span></div>
+        <button class="primary-button" id="generate-password" type="button"><span aria-hidden="true">✳</span> Создать пароль</button>
+        <button class="secondary-button" id="copy-passwords" type="button" disabled>Скопировать все пароли</button>
+      </section>
+
+      <section class="panel" id="numbers-panel" aria-label="Генератор случайных чисел" hidden>
+        <div class="section-heading">
+          <div><h2>Сгенерируйте числа</h2><p>Задайте диапазон и количество</p></div>
+          <span class="heading-icon numbers-icon" aria-hidden="true">123</span>
+        </div>
+        <div class="field-grid">
+          <label class="field"><span>От</span><input id="number-min" type="number" value="1" step="1"></label>
+          <label class="field"><span>До</span><input id="number-max" type="number" value="100" step="1"></label>
+          <label class="field field-count"><span>Количество</span><input id="number-count" type="number" value="1" min="1" max="100" step="1"></label>
+        </div>
+        <label class="option compact-option unique-option"><input type="checkbox" id="unique-numbers"><span class="checkmark"></span><span><b>Без повторений</b><small>Каждое число будет уникальным</small></span></label>
+        <p class="form-error" id="number-error" role="alert" hidden></p>
+        <div class="result-label"><span>Результат</span><span id="number-status" class="result-hint">Нажмите «Создать числа»</span></div>
+        <div class="number-results" id="number-results" aria-live="polite"><span class="empty-result">Числа появятся здесь</span></div>
+        <button class="primary-button" id="generate-numbers" type="button"><span aria-hidden="true">✳</span> Создать числа</button>
+        <button class="secondary-button" id="copy-numbers" type="button" disabled>Скопировать результат</button>
+      </section>
+
+      <section class="panel" id="nicknames-panel" aria-label="Генератор никнеймов" hidden>
+        <div class="section-heading">
+          <div><h2>Придумайте никнейм</h2><p>Выберите категорию и количество</p></div>
+          <span class="heading-icon nickname-icon" aria-hidden="true">@</span>
+        </div>
+        <div class="field-grid nickname-fields">
+          <label class="field nickname-category"><span>Категория</span><select id="nickname-category"><option value="all">Все темы</option><option value="gaming">Игровые</option><option value="cute">Милые</option><option value="animals">Животные</option><option value="space">Космос</option><option value="nature">Природа</option></select></label>
+          <label class="field"><span>Количество</span><input id="nickname-count" type="number" value="10" min="1" max="50" step="1"></label>
+        </div>
+        <label class="option compact-option unique-option"><input type="checkbox" id="nickname-numbers" checked><span class="checkmark"></span><span><b>Добавлять случайные цифры</b><small>Поможет, если ник уже занят</small></span></label>
+        <p class="form-error" id="nickname-error" role="alert" hidden></p>
+        <div class="result-label"><span>Варианты</span><span id="nickname-status" class="result-hint">Нажмите «Создать никнеймы»</span></div>
+        <div class="password-results" id="nickname-results" aria-live="polite"><span class="empty-result">Никнеймы появятся здесь</span></div>
+        <button class="primary-button" id="generate-nicknames" type="button"><span aria-hidden="true">✳</span> Создать никнеймы</button>
+        <button class="secondary-button" id="copy-nicknames" type="button" disabled>Скопировать все никнеймы</button>
+      </section>
+
+      <section class="panel" id="lamp-panel" aria-label="Генератор и лампочка" hidden>
+        <div class="section-heading">
+          <div><h2>Генератор-кликер</h2><p>Кликай по генератору, чтобы заработать на бензин</p></div>
+          <span class="heading-icon lamp-heading-icon" aria-hidden="true">⚡</span>
+        </div>
+        <div class="generator-scene" id="machine-stage">
+          <svg class="power-cable" viewBox="0 0 700 260" aria-hidden="true">
+            <path class="cable-shadow" d="M280 147C342 147 352 90 420 90h66"/>
+            <path class="cable-core" d="M280 147C342 147 352 90 420 90h66"/>
+          </svg>
+          <button class="generator-button" id="generator-button" type="button" aria-label="Кликнуть по генератору и заработать один доллар">
+            <svg class="generator-svg" viewBox="0 0 280 190" role="img" aria-label="Портативный электрогенератор">
+              <path class="gen-handle" d="M42 42V22Q42 12 53 12H222Q233 12 233 22V42"/>
+              <path class="gen-frame" d="M22 50H258V148H22Z"/>
+              <path class="gen-top" d="M27 55H253V87H27Z"/>
+              <path class="gen-lower" d="M27 88H253V143H27Z"/>
+              <path class="gen-side" d="M22 50H34V148H22ZM246 50H258V148H246Z"/>
+              <path class="gen-top-line" d="M47 42H231"/>
+              <circle class="gen-knob" cx="54" cy="71" r="8"/><circle class="gen-knob" cx="88" cy="71" r="8"/>
+              <rect class="gen-screen" x="111" y="63" width="61" height="16" rx="2"/>
+              <circle class="gen-knob" cx="196" cy="71" r="8"/><circle class="gen-knob" cx="226" cy="71" r="8"/>
+              <path class="gen-vent" d="M56 99V132M67 99V132M78 99V132M89 99V132M100 99V132M111 99V132"/>
+              <rect class="gen-outlet" x="148" y="101" width="76" height="32" rx="3"/>
+              <rect class="gen-outlet-inner" x="158" y="109" width="56" height="16" rx="2"/>
+              <path class="gen-foot" d="M34 148V157M244 148V157"/>
+              <circle class="gen-wheel" cx="77" cy="153" r="27"/><circle class="gen-wheel-inner" cx="77" cy="153" r="16"/>
+              <path class="gen-wheel-spoke" d="M77 138V168M62 153H92M67 143L87 163M87 143L67 163"/>
+              <path class="gen-exhaust" d="M252 64H264V35H273"/>
+              <path class="gen-wire-port" d="M258 112h13v-9h8"/>
+              <circle class="gen-fuel-cap" cx="237" cy="54" r="7"/>
+            </svg>
+          </button>
+          <div class="fuel-funnel-graphic" aria-hidden="true">
+            <svg class="fuel-funnel-svg" viewBox="0 0 230 190">
+              <defs>
+                <linearGradient id="funnel-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f04a40"/><stop offset="1" stop-color="#b91f25"/></linearGradient>
+              </defs>
+              <path class="funnel-handle" d="M184 47h18q23 0 23 22v24q0 20-22 20h-25"/>
+              <path class="funnel-spout" d="m119 78 17 16-71 30-16-18z"/>
+              <path class="funnel-spout-highlight" d="m115 86 8 8-64 27"/>
+              <path class="funnel-bowl" d="M104 25h103c-1 36-11 62-34 86h-48c-16-23-21-51-21-86Z"/>
+              <path class="funnel-shine" d="M115 32h24c1 32 8 55 21 78h-22c-14-20-21-48-23-78Z"/>
+              <rect class="funnel-rim" x="95" y="12" width="122" height="19" rx="9.5"/>
+              <path class="funnel-rim-shine" d="M106 16h95"/>
+            </svg>
+          </div>
+          <div class="fuel-inlet-target" id="fuel-inlet-target" aria-label="Место заливки бензина на генераторе">
+            <span aria-hidden="true"></span>
+          </div>
+          <div class="bulb-control" aria-hidden="true">
+            <svg class="bulb-svg" viewBox="0 0 160 190" role="img" aria-label="Лампочка на проводе">
+              <path class="bulb-glass" d="M80 18c-30 0-52 23-52 51 0 20 10 32 22 46 8 9 11 17 11 27h38c0-10 3-18 11-27 12-14 22-26 22-46 0-28-22-51-52-51Z"/>
+              <path class="bulb-base" d="M61 143h38v10a6 6 0 0 1-6 6H67a6 6 0 0 1-6-6v-10Zm4 21h30v7H65z"/>
+              <path class="bulb-thread" d="M64 151h32M66 161h28"/>
+              <path class="bulb-filament" d="M68 119c0-13 9-19 12-19s12 6 12 19m-12-19V79m-13 0h26"/>
+            </svg>
+          </div>
+          <div class="canister-drag" id="canister-drag" role="button" tabindex="0" aria-label="Перетащи канистру к генератору для заправки">
+            <svg class="canister-svg" viewBox="0 0 90 100" aria-hidden="true">
+              <path class="can-nozzle" d="M19 18 8 7 13 3l14 13-5 8M21 20l9-9 7 7-9 9"/>
+              <path class="can-handle" d="M38 18V12Q38 8 43 8H58Q63 8 63 14V19"/>
+              <path class="can-body" d="M24 23 35 18H65Q72 18 72 26V83Q72 90 65 90H25Q18 90 18 83V33Q18 27 24 23Z"/>
+              <path class="can-mark" d="M30 39 38 32H59V42L51 48V68L42 76 30 67Z"/>
+              <path class="can-edge" d="M25 29V82Q25 84 28 84H64"/>
+              <path class="can-fuel" d="M22 61H68V83Q68 86 64 86H26Q22 86 22 82Z"/>
+            </svg>
+            <span id="canister-label">Пустая</span>
+          </div>
+          <span class="machine-status" id="lamp-status" aria-live="polite">Генератор работает · лампа горит</span>
+        </div>
+        <div class="game-stats">
+          <div class="cash-stat"><span>Твои деньги</span><strong id="cash-display">$50</strong><small>+$1 за каждый клик по генератору</small></div>
+          <div class="fuel-stat"><div class="fuel-heading"><span>Бензин</span><strong id="fuel-display">100%</strong></div><div class="fuel-track"><span id="fuel-bar"></span></div><small id="fuel-hint">Одной канистры хватит примерно на 100 секунд</small></div>
+        </div>
+        <div class="game-actions">
+          <div class="clicker-card">
+            <div><b>Отдельный кликер</b><small>Нажми и получи $1</small></div>
+            <button class="clicker-button" id="clicker-button" type="button">+ $1</button>
+          </div>
+          <div class="canister-card">
+            <div class="canister-card-copy"><b>Заправка канистры</b><small id="canister-hint">Заполни канистру за $50, затем перетащи её к генератору.</small></div>
+            <button class="fill-canister-button" id="fill-canister" type="button">Заполнить канистру · $50</button>
+          </div>
+        </div>
+        <div class="game-tools">
+          <button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">🔈 Звук выключен</button>
+          <span class="switch-hint">Лампа включается вместе с генератором</span>
+        </div>
+        <p class="game-note">Это игровой баланс, не настоящие деньги. Кликер даёт по $1 за нажатие.</p>
+      </section>
+    </section>
+
+    <footer class="footer"><span class="lock-icon" aria-hidden="true">▣</span><span>Генерация происходит в браузере. Данные никуда не отправляются.</span></footer>
+  </main>
+</body>
+</html>
