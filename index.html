@@ -1,552 +1,94 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KeyForge — генератор паролей и чисел</title>
-<meta name="description" content="KeyForge — генератор надёжных паролей и случайных чисел. Всё работает прямо в браузере: ничего не отправляется на сервер.">
-<meta property="og:title" content="KeyForge — генератор паролей и чисел">
-<meta property="og:description" content="Надёжные пароли и случайные числа прямо в браузере. Без регистрации и отправки данных.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#e8eaf3">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root {
-    --bg: #e8eaf3;
-    --app-bg: #f6f7fb;
-    --card: #ffffff;
-    --border: #e8ecf4;
-    --text: #0f172a;
-    --muted: #64748b;
-    --faint: #94a3b8;
-    --accent: #4f46e5;
-    --accent-soft: #eef2ff;
-    --accent-border: #e0e7ff;
-    --green: #16a34a; --green-bg: #dcfce7;
-    --amber: #d97706; --amber-bg: #fef3c7;
-    --orange: #ea580c; --orange-bg: #ffedd5;
-    --red: #dc2626; --red-bg: #fee2e2;
-  }
-  html, body { height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    -webkit-font-smoothing: antialiased;
-  }
-  .stage { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px 10px; }
-  .phone {
-    width: 100%; max-width: 640px;
-    height: min(860px, calc(100dvh - 56px));
-    background: var(--app-bg);
-    border-radius: 44px;
-    overflow: hidden;
-    display: flex; flex-direction: column;
-    box-shadow: 0 40px 90px rgba(15,23,42,.28), 0 8px 24px rgba(15,23,42,.12);
-  }
-  @media (max-width: 520px) {
-    .stage { padding: 0; }
-    .phone { max-width: none; height: 100dvh; height: 100vh; border-radius: 0; box-shadow: none; }
-  }
-
-  /* ---------- Шапка ---------- */
-  .app-header { display: flex; align-items: center; gap: 12px; padding: 20px 20px 6px; }
-  .app-logo {
-    width: 46px; height: 46px; border-radius: 15px; flex: none;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    display: flex; align-items: center; justify-content: center; font-size: 23px;
-    box-shadow: 0 8px 18px rgba(99,102,241,.35);
-  }
-  .app-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
-  .app-header p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-
-  /* ---------- Контент ---------- */
-  .app-content { flex: 1; overflow-y: auto; padding: 10px 12px 26px; }
-  .screen { animation: fade .2s ease; }
-  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-  .hidden { display: none !important; }
-
-  /* ---------- Инфо-баннер ---------- */
-  .info-strip {
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-border);
-    border-radius: 18px;
-    padding: 14px 16px;
-    margin-bottom: 18px;
-  }
-  .info-title { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 4px; }
-  .info-strip p { font-size: 12px; color: #4b5563; line-height: 1.45; }
-  .info-strip p + p { margin-top: 3px; }
-
-  /* ---------- Начальный экран ---------- */
-  .hero { padding: 8px 4px 20px; }
-  .hero h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.6px; line-height: 1.12; }
-  .hero p { font-size: 13.5px; color: var(--muted); margin-top: 9px; line-height: 1.5; }
-  .menu-list { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
-  .menu-big {
-    display: flex; align-items: center; gap: 16px; width: 100%;
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 24px; padding: 22px;
-    cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
-    box-shadow: 0 10px 26px rgba(15,23,42,.06);
-    transition: transform .15s ease, box-shadow .15s ease;
-  }
-  .menu-big:hover { transform: translateY(-3px); box-shadow: 0 16px 34px rgba(15,23,42,.1); }
-  .menu-big:active { transform: scale(0.98); }
-  .menu-big-icon {
-    width: 62px; height: 62px; flex: none;
-    border-radius: 19px; background: var(--accent-soft); color: var(--accent);
-    display: flex; align-items: center; justify-content: center; font-size: 31px;
-  }
-  .menu-big-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-  .menu-big-title { font-size: 18px; font-weight: 800; letter-spacing: -0.2px; }
-  .menu-big-desc { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-  .menu-big-arrow { font-size: 30px; color: var(--faint); flex: none; }
-
-  /* ---------- Карточка экрана ---------- */
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 20px;
-    box-shadow: 0 10px 30px rgba(15,23,42,.05);
-  }
-  .card-title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; margin-bottom: 18px; }
-  .card-title .c-icon {
-    width: 36px; height: 36px; border-radius: 12px; background: var(--accent-soft); color: var(--accent);
-    display: flex; align-items: center; justify-content: center; font-size: 18px;
-  }
-
-  /* ---------- Поля ввода ---------- */
-  .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-  label.field { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  input[type="number"] {
-    background: #f1f5f9; border: 1.5px solid #e8ecf4; color: var(--text);
-    border-radius: 13px; padding: 12px 14px; font-size: 16px; font-family: inherit;
-    outline: none; width: 100%;
-  }
-  input[type="number"]:focus { border-color: var(--accent); background: #fff; }
-  label.field-full { display: flex; flex-direction: column; gap: 7px; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 18px; }
-  label.field-full input { background: #f1f5f9; border: 1.5px solid #e8ecf4; border-radius: 13px; padding: 12px 14px; font-size: 16px; outline: none; width: 100%; color: var(--text); }
-  label.field-full input:focus { border-color: var(--accent); background: #fff; }
-
-  /* ---------- Кнопки ---------- */
-  .btn-primary {
-    width: 100%; height: 54px; border: none; border-radius: 17px;
-    background: var(--accent); color: #fff;
-    font-size: 16px; font-weight: 700; font-family: inherit;
-    cursor: pointer;
-    box-shadow: 0 10px 24px rgba(79,70,229,.32);
-    transition: transform .1s ease, filter .15s ease;
-  }
-  .btn-primary:hover { filter: brightness(1.05); }
-  .btn-primary:active { transform: scale(0.98); }
-
-  /* ---------- Чипы ---------- */
-  .field-label { font-size: 12px; font-weight: 700; color: var(--muted); margin: 18px 0 10px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    border: 1.5px solid #e2e8f0; background: #fff; color: #334155;
-    border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700;
-    font-family: 'SF Mono', Consolas, monospace; cursor: pointer;
-    transition: all .12s ease;
-  }
-  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  /* ---------- Слайдер длины ---------- */
-  .length-row { margin-bottom: 6px; }
-  .length-row label { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
-  .length-row label span { color: var(--text); font-size: 18px; font-weight: 800; }
-  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
-
-  /* ---------- Опции ---------- */
-  .opt-rows { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .opt-row {
-    display: flex; align-items: center; gap: 12px;
-    background: #f8fafc; border: 1.5px solid #e9edf5; border-radius: 15px;
-    padding: 12px 14px; font-size: 14px; font-weight: 600;
-  }
-  input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); cursor: pointer; flex: none; }
-  .switch-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: #f8fafc; border: 1.5px solid #e9edf5; border-radius: 15px;
-    padding: 12px 14px; margin-bottom: 6px;
-  }
-  .switch-row .t { font-size: 14px; font-weight: 700; }
-  .switch-row .s { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
-  .switch { position: relative; width: 52px; height: 32px; flex: none; }
-  .switch input { display: none; }
-  .switch .slider {
-    position: absolute; inset: 0; border-radius: 999px; background: #cbd5e1; transition: .2s;
-  }
-  .switch .slider::after {
-    content: ''; position: absolute; top: 2px; left: 2px; width: 28px; height: 28px;
-    border-radius: 50%; background: #fff; transition: .2s; box-shadow: 0 2px 6px rgba(0,0,0,.2);
-  }
-  .switch input:checked + .slider { background: var(--accent); }
-  .switch input:checked + .slider::after { transform: translateX(20px); }
-
-  /* ---------- Результаты ---------- */
-  .results { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
-  .num-result {
-    background: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 18px;
-    padding: 18px; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: -0.5px;
-    font-variant-numeric: tabular-nums;
-  }
-  .pw-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 18px;
-    padding: 13px 14px; display: flex; align-items: center; gap: 12px;
-  }
-  .pw-text { flex: 1; min-width: 0; font-family: 'SF Mono', Consolas, monospace; font-size: 15px; font-weight: 700; color: var(--text); word-break: break-all; }
-  .pw-strength { font-size: 10.5px; padding: 5px 11px; border-radius: 999px; font-weight: 800; white-space: nowrap; }
-  .pw-strength.s5 { background: var(--green-bg); color: var(--green); }
-  .pw-strength.s4 { background: var(--green-bg); color: var(--green); }
-  .pw-strength.s3 { background: var(--amber-bg); color: var(--amber); }
-  .pw-strength.s2 { background: var(--orange-bg); color: var(--orange); }
-  .pw-strength.s1 { background: var(--red-bg); color: var(--red); }
-  .pw-strength.s0 { background: var(--red-bg); color: var(--red); }
-  .copy-btn {
-    background: var(--accent-soft); border: none; color: var(--accent);
-    border-radius: 12px; padding: 10px 14px; cursor: pointer;
-    font-size: 12.5px; font-weight: 700; font-family: inherit; white-space: nowrap;
-  }
-  .copy-btn:active { transform: scale(0.96); }
-
-  /* ---------- Нижняя навигация ---------- */
-  .tabbar {
-    display: flex; gap: 6px;
-    background: rgba(255,255,255,.96);
-    border-top: 1px solid var(--border);
-    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  }
-  .tab {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    padding: 9px 0 7px; border: none; background: transparent; border-radius: 14px;
-    color: var(--faint); font-size: 11px; font-weight: 700; font-family: inherit;
-    cursor: pointer;
-  }
-  .tab.active { color: var(--accent); background: var(--accent-soft); }
-
-  /* ---------- Подвал ---------- */
-  footer { text-align: center; color: var(--faint); font-size: 11px; padding: 0 20px 18px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Генератор паролей и чисел</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-<div class="stage">
-  <div class="phone">
-    <header class="app-header">
-      <div class="app-logo">🔐</div>
-      <div>
-        <h1>KeyForge</h1>
-        <p>Пароли и случайные числа</p>
-      </div>
+  <main class="page">
+    <header class="topbar">
+      <button class="brand brand-button" id="home-button" type="button" aria-label="На главную">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span>Генератор</span>
+      </button>
+      <div class="topbar-right"><button class="menu-link" id="menu-button" type="button" hidden>← Главное меню</button></div>
     </header>
 
-    <main class="app-content">
-      <!-- ===== МЕНЮ ===== -->
-      <section id="menu-screen" class="screen">
-        <div class="hero">
-          <h2>Что сгенерируем?</h2>
-          <p>Этот сайт умеет создавать случайные числа и сложные надёжные пароли — быстро и прямо в браузере.</p>
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Просто. Быстро. На вашем устройстве.</p>
+      <h1 id="page-title">Создайте что-нибудь<br><span>случайное</span></h1>
+      <p class="intro-copy">Надёжные пароли и случайные числа — без регистрации и отправки данных.</p>
+    </section>
+
+    <section class="generator-card" aria-label="Настройки генератора">
+      <section class="menu-panel" id="main-menu" aria-label="Главное меню">
+        <div class="section-heading menu-heading">
+          <div><h2>Главное меню</h2><p>Что хотите сгенерировать?</p></div>
+          <span class="heading-icon" aria-hidden="true">✳</span>
         </div>
-        <div class="menu-list">
-          <button class="menu-big" onclick="showScreen('number-screen')">
-            <span class="menu-big-icon">🎲</span>
-            <span class="menu-big-text">
-              <span class="menu-big-title">Случайное число</span>
-              <span class="menu-big-desc">Число в нужном диапазоне, до 10 цифр</span>
-            </span>
-            <span class="menu-big-arrow">›</span>
+        <div class="menu-options">
+          <button class="menu-card" id="open-password" type="button">
+            <span class="menu-card-icon">Aa</span><span class="menu-card-text"><b>Генератор паролей</b><small>Создайте один пароль или сразу несколько</small></span><span class="menu-arrow" aria-hidden="true">→</span>
           </button>
-          <button class="menu-big" onclick="showScreen('password-screen')">
-            <span class="menu-big-icon">🔑</span>
-            <span class="menu-big-text">
-              <span class="menu-big-title">Сложный пароль</span>
-              <span class="menu-big-desc">Надёжный пароль до 64 символов</span>
-            </span>
-            <span class="menu-big-arrow">›</span>
+          <button class="menu-card" id="open-numbers" type="button">
+            <span class="menu-card-icon numbers-icon">123</span><span class="menu-card-text"><b>Случайные числа</b><small>Выберите диапазон и количество чисел</small></span><span class="menu-arrow" aria-hidden="true">→</span>
           </button>
         </div>
-        <div class="info-strip">
-          <div class="info-title">ℹ️ Как это работает</div>
-          <p>Числа и пароли генерируются случайными алгоритмами прямо в вашем браузере — ничего не отправляется на сервер.</p>
-          <p>Пароли — до 64 символов, числа — до 10 цифр.</p>
-        </div>
       </section>
 
-      <!-- ===== ЧИСЛА ===== -->
-      <section id="number-screen" class="screen hidden">
-        <div class="card">
-          <div class="card-title"><span class="c-icon">🎲</span> Случайное число</div>
-          <div class="field-grid">
-            <label class="field">Минимум
-              <input id="num-min" type="number" value="0">
-            </label>
-            <label class="field">Максимум
-              <input id="num-max" type="number" value="9999">
-            </label>
-          </div>
-          <label class="field-full">Количество
-            <input id="num-count" type="number" value="5" min="1" max="100">
-          </label>
-          <div class="field-label">Какие цифры использовать</div>
-          <div class="chips" id="digit-chips"></div>
-          <button class="btn-primary" onclick="generateNumbers()">Сгенерировать</button>
-          <div id="numbers-result" class="results"></div>
+      <section class="panel" id="password-panel" aria-label="Генератор паролей" hidden>
+        <div class="section-heading">
+          <div><h2>Настройте пароль</h2><p>Выберите длину и символы</p></div>
+          <span class="heading-icon" aria-hidden="true">Aa</span>
         </div>
+
+        <div class="length-row">
+          <label for="password-length">Длина пароля</label>
+          <output class="length-value" id="length-value" for="password-length">20</output>
+        </div>
+        <input class="range" id="password-length" type="range" min="8" max="64" value="20">
+        <div class="range-ends"><span>8 символов</span><span>64 символа</span></div>
+
+        <label class="field password-count-field"><span>Сколько паролей создать</span><input id="password-count" type="number" value="1" min="1" max="50" step="1"></label>
+
+        <div class="option-grid">
+          <label class="option"><input type="checkbox" id="include-upper" checked><span class="checkmark"></span><span><b>Заглавные буквы</b><small>A, B, C</small></span></label>
+          <label class="option"><input type="checkbox" id="include-lower" checked><span class="checkmark"></span><span><b>Строчные буквы</b><small>a, b, c</small></span></label>
+          <label class="option"><input type="checkbox" id="include-numbers" checked><span class="checkmark"></span><span><b>Цифры</b><small>0, 1, 2</small></span></label>
+          <label class="option"><input type="checkbox" id="include-symbols"><span class="checkmark"></span><span><b>Символы</b><small>!, #, %</small></span></label>
+        </div>
+        <label class="option compact-option"><input type="checkbox" id="avoid-ambiguous" checked><span class="checkmark"></span><span><b>Исключить похожие символы</b><small>Например, O и 0, l и 1</small></span></label>
+
+        <div class="result-label"><span>Результат</span><span id="password-status" class="result-hint">Нажмите «Создать пароли»</span></div>
+        <div class="password-results" id="password-results" aria-live="polite"><span class="empty-result">Пароли появятся здесь</span></div>
+        <button class="primary-button" id="generate-password" type="button"><span aria-hidden="true">✳</span> Создать пароль</button>
+        <button class="secondary-button" id="copy-passwords" type="button" disabled>Скопировать все пароли</button>
       </section>
 
-      <!-- ===== ПАРОЛИ ===== -->
-      <section id="password-screen" class="screen hidden">
-        <div class="card">
-          <div class="card-title"><span class="c-icon">🔑</span> Сложный пароль</div>
-          <div class="length-row">
-            <label>Длина пароля: <span id="length-value">16</span></label>
-            <input id="length-slider" type="range" min="8" max="64" value="16" oninput="document.getElementById('length-value').textContent = this.value">
-          </div>
-          <div class="opt-rows">
-            <label class="opt-row"><input type="checkbox" id="opt-lower" checked> Строчные буквы (a–z)</label>
-            <label class="opt-row"><input type="checkbox" id="opt-upper" checked> Заглавные буквы (A–Z)</label>
-            <label class="opt-row"><input type="checkbox" id="opt-numbers" checked> Цифры (0–9)</label>
-            <label class="opt-row"><input type="checkbox" id="opt-symbols" checked> Символы (!@#$%)</label>
-          </div>
-          <div class="switch-row">
-            <div>
-              <div class="t">Без похожих символов</div>
-              <div class="s">не использовать I, l, 1, O, 0</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="opt-ambiguous">
-              <span class="slider"></span>
-            </label>
-          </div>
-          <div class="field-label">Количество паролей</div>
-          <div class="chips" id="count-chips">
-            <button class="chip" data-v="1">1</button>
-            <button class="chip active" data-v="5">5</button>
-            <button class="chip" data-v="10">10</button>
-          </div>
-          <button class="btn-primary" onclick="generatePasswords()">Сгенерировать</button>
-          <div id="passwords-result" class="results"></div>
+      <section class="panel" id="numbers-panel" aria-label="Генератор случайных чисел" hidden>
+        <div class="section-heading">
+          <div><h2>Сгенерируйте числа</h2><p>Задайте диапазон и количество</p></div>
+          <span class="heading-icon numbers-icon" aria-hidden="true">123</span>
         </div>
+        <div class="field-grid">
+          <label class="field"><span>От</span><input id="number-min" type="number" value="1" step="1"></label>
+          <label class="field"><span>До</span><input id="number-max" type="number" value="100" step="1"></label>
+          <label class="field field-count"><span>Количество</span><input id="number-count" type="number" value="1" min="1" max="100" step="1"></label>
+        </div>
+        <label class="option compact-option unique-option"><input type="checkbox" id="unique-numbers"><span class="checkmark"></span><span><b>Без повторений</b><small>Каждое число будет уникальным</small></span></label>
+        <p class="form-error" id="number-error" role="alert" hidden></p>
+        <div class="result-label"><span>Результат</span><span id="number-status" class="result-hint">Нажмите «Создать числа»</span></div>
+        <div class="number-results" id="number-results" aria-live="polite"><span class="empty-result">Числа появятся здесь</span></div>
+        <button class="primary-button" id="generate-numbers" type="button"><span aria-hidden="true">✳</span> Создать числа</button>
+        <button class="secondary-button" id="copy-numbers" type="button" disabled>Скопировать результат</button>
       </section>
-    </main>
+    </section>
 
-    <nav class="tabbar">
-      <button class="tab active" id="tab-menu" onclick="showScreen('menu-screen')">
-        <span class="tab-icon">🏠</span>Меню
-      </button>
-      <button class="tab" id="tab-number" onclick="showScreen('number-screen')">
-        <span class="tab-icon">🎲</span>Число
-      </button>
-      <button class="tab" id="tab-password" onclick="showScreen('password-screen')">
-        <span class="tab-icon">🔑</span>Пароль
-      </button>
-    </nav>
-  </div>
-</div>
-
-<script>
-  const SCREEN_TABS = {
-    'menu-screen': 'tab-menu',
-    'number-screen': 'tab-number',
-    'password-screen': 'tab-password'
-  };
-
-  function showScreen(id) {
-    Object.keys(SCREEN_TABS).forEach(s => {
-      document.getElementById(s).classList.toggle('hidden', s !== id);
-    });
-    Object.values(SCREEN_TABS).forEach(tab => {
-      document.getElementById(tab).classList.toggle('active', SCREEN_TABS[id] === tab);
-    });
-  }
-
-  /* ---------- Криптостойкая случайность ---------- */
-  const cryptoObj = window.crypto || window.msCrypto;
-
-  function randomFloat() {
-    if (cryptoObj && cryptoObj.getRandomValues) {
-      const buf = new Uint32Array(2);
-      cryptoObj.getRandomValues(buf);
-      return (buf[0] * 2097152 + (buf[1] >>> 11)) / 9007199254740992;
-    }
-    return Math.random();
-  }
-
-  function randomInt(max) {
-    return Math.floor(randomFloat() * max);
-  }
-
-  /* ---------- ДИГИТЫ ДЛЯ ГЕНЕРАТОРА ЧИСЕЛ ---------- */
-  const digits = [0,1,2,3,4,5,6,7,8,9];
-  let digitStates = digits.map(() => true);
-
-  function renderDigitChips() {
-    const box = document.getElementById('digit-chips');
-    box.innerHTML = '';
-    digits.forEach((d, i) => {
-      const b = document.createElement('button');
-      b.className = 'chip' + (digitStates[i] ? ' active' : '');
-      b.textContent = d;
-      b.onclick = () => { digitStates[i] = !digitStates[i]; renderDigitChips(); };
-      box.appendChild(b);
-    });
-  }
-  renderDigitChips();
-
-  function getAllowedDigits() {
-    const arr = [];
-    for (let i = 0; i < 10; i++) if (digitStates[i]) arr.push(i);
-    if (arr.length === 0) arr.push(0,1,2,3,4,5,6,7,8,9);
-    return arr;
-  }
-
-  /* ---------- ГЕНЕРАЦИЯ ЧИСЕЛ ---------- */
-  function generateNumbers() {
-    let min = parseInt(document.getElementById('num-min').value, 10); if (isNaN(min)) min = 0;
-    let max = parseInt(document.getElementById('num-max').value, 10); if (isNaN(max)) max = 9999;
-    let count = parseInt(document.getElementById('num-count').value, 10); if (isNaN(count) || count < 1) count = 5; if (count > 100) count = 100;
-    if (min > max) { const t = min; min = max; max = t; }
-    const allowed = getAllowedDigits();
-    const result = document.getElementById('numbers-result');
-    result.innerHTML = '';
-    const attempts = 3000;
-    for (let i = 0; i < count; i++) {
-      let n = min;
-      let ok = false;
-      for (let a = 0; a < attempts; a++) {
-        const cand = Math.floor(randomFloat() * (max - min + 1)) + min;
-        const good = String(cand).split('').every(ch => allowed.includes(Number(ch)));
-        if (good) { n = cand; ok = true; break; }
-      }
-      if (!ok) {
-        const len = String(max).length || 1;
-        const pool = [...allowed];
-        const first = pool.splice(randomInt(pool.length), 1)[0];
-        let s = first;
-        while (s.length < len) s += allowed[randomInt(allowed.length)];
-        n = Math.min(Math.max(parseInt(s, 10), min), max);
-      }
-      const chip = document.createElement('div');
-      chip.className = 'num-result';
-      chip.textContent = n;
-      result.appendChild(chip);
-    }
-  }
-
-  /* ---------- ГЕНЕРАЦИЯ ПАРОЛЕЙ ---------- */
-  const CHAR_SETS = {
-    lower:   'abcdefghijklmnopqrstuvwxyz',
-    upper:   'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-    numbers: '0123456789',
-    symbols: '!@#$%^&*()-_=+[]{};:,.<>?/~'
-  };
-  const AMBIGUOUS = /[Il1O0o]/g;
-
-  function generatePassword(length, opts) {
-    const types = [];
-    if (opts.lower)   types.push('lower');
-    if (opts.upper)   types.push('upper');
-    if (opts.numbers) types.push('numbers');
-    if (opts.symbols) types.push('symbols');
-    if (types.length === 0) types.push('lower', 'upper');
-    const pools = types.map(t => opts.noAmbiguous ? CHAR_SETS[t].replace(AMBIGUOUS, '') : CHAR_SETS[t]);
-    const all = pools.join('');
-    const chars = [];
-    for (const pool of pools) chars.push(pool[randomInt(pool.length)]);
-    while (chars.length < length) chars.push(all[randomInt(all.length)]);
-    for (let i = chars.length - 1; i > 0; i--) {
-      const j = randomInt(i + 1);
-      const tmp = chars[i]; chars[i] = chars[j]; chars[j] = tmp;
-    }
-    return chars.slice(0, length).join('');
-  }
-
-  let pwCount = 5;
-  function getPwCount() {
-    const b = document.querySelectorAll('#count-chips .chip');
-    for (const c of b) if (c.classList.contains('active')) return parseInt(c.dataset.v, 10);
-    return 5;
-  }
-  function renderCountChips() {
-    const box = document.getElementById('count-chips');
-    const cur = getPwCount();
-    box.innerHTML = '';
-    [1, 2, 3, 5, 10].forEach(v => {
-      const b = document.createElement('button');
-      b.className = 'chip' + (v === cur ? ' active' : '');
-      b.textContent = v;
-      b.dataset.v = v;
-      b.onclick = () => {
-        pwCount = v;
-        document.querySelectorAll('#count-chips .chip').forEach(c => c.classList.remove('active'));
-        b.classList.add('active');
-        renderCountChips();
-      };
-      box.appendChild(b);
-    });
-  }
-  renderCountChips();
-
-  function getStrength(pw) {
-    let s = 0;
-    if (pw.length >= 8)  s++;
-    if (pw.length >= 12) s++;
-    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++;
-    if (/\d/.test(pw)) s++;
-    if (/[^a-zA-Z0-9]/.test(pw)) s++;
-    return s;
-  }
-  const STRENGTH_LABELS = ['Очень слабый', 'Слабый', 'Средний', 'Хороший', 'Надёжный', 'Отличный'];
-
-  function generatePasswords() {
-    const length = parseInt(document.getElementById('length-slider').value, 10);
-    const opts = {
-      lower:       document.getElementById('opt-lower').checked,
-      upper:       document.getElementById('opt-upper').checked,
-      numbers:     document.getElementById('opt-numbers').checked,
-      symbols:     document.getElementById('opt-symbols').checked,
-      noAmbiguous: document.getElementById('opt-ambiguous').checked
-    };
-    const result = document.getElementById('passwords-result');
-    result.innerHTML = '';
-    const n = getPwCount();
-    for (let i = 0; i < n; i++) {
-      const pw = generatePassword(length, opts);
-      const s = getStrength(pw);
-      const card = document.createElement('div');
-      card.className = 'pw-card';
-      const text = document.createElement('span');
-      text.className = 'pw-text';
-      text.textContent = pw;
-      const badge = document.createElement('span');
-      badge.className = 'pw-strength s' + s;
-      badge.textContent = STRENGTH_LABELS[s];
-      const copy = document.createElement('button');
-      copy.className = 'copy-btn';
-      copy.textContent = 'Копировать';
-      copy.onclick = () => copyText(pw, copy);
-      card.append(text, badge, copy);
-      result.appendChild(card);
-    }
-  }
-
-  async function copyText(text, btn) {
-    try { await navigator.clipboard.writeText(text); }
-    catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    const old = btn.textContent;
-    btn.textContent = 'Скопировано';
-    setTimeout(() => { btn.textContent = old; }, 1500);
-  }
-</script>
+    <footer class="footer"><span class="lock-icon" aria-hidden="true">▣</span><span>Генерация происходит в браузере. Данные никуда не отправляются.</span></footer>
+  </main>
 </body>
 </html>
